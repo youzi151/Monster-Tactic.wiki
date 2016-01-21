@@ -20,7 +20,7 @@
 一個 Node 相當於容器，包含一個或多個 Event、Condition，以及指向下一個或多個 Node 的nextNodeList變數。<br/>
 ### ProcessEvent 事件
 (相當於狀態機的 執行內容)<br/>
-一個 Event 包含 Begin()、End() 兩個函式介面。<br/>
+一個 Event 包含 Begin()、End() 兩個函式。<br/>
 ### ProcessCondition 條件 
 (相當於狀態機的 切換條件)<br/>
 一個 condition 簡單來說，也包含Begin()、End()兩個函式，以及isCompelete這個變數。<br/>
@@ -30,14 +30,20 @@
 1.  呼叫某 Node.Begin() 進入此 Node，<br/>
 2.  Node 依序呼叫自己包含的 每一個Event.Begin()，執行 Event 中的內容。<br/>
 3.  Node 依序呼叫自己包含的 每一個Condition.Begin()，開始進行 Condition 的偵聽。<br/>
-4.  Condition 在偵聽到條件內容滿足時，將自己的isCompelete設為ture。
+4.  Condition 在需要的時機執行this.CheckIfCompelete()並於條件內容滿足時，將this.isCompelete設為ture。<br/>
 5.  當 Node 偵聽到所有的 Condition.isCompelete 為 true 時，<br/>
 6.  Node 呼叫 nextNodeList中 每一個Node.Begin()，進入下一個或多個 Node。<br/>
 7.  Node 呼叫自己的End()，也就是呼叫自己包含的 每一個Event.End() 、 每一個 Condition.End()。<br/>
 8.  關閉 該Node ，直到有人再次呼叫他的 Begin()後再次執行 步驟 1.。<br/>
 <br/>
 <br/>
-<br/>
+## 使用方法
+1.建立一個繼承自 ProcessEvent 的class，實作Begin()、End()、以及撰寫你希望它執行的內容。<br/>
+2.建立另一個繼承自 ProcessCondition 的class，實作Begin()、End()，以及用來判斷條件是否滿足的CheckIfCompelete()，<br/>
+或依照需求實作更多函式。<br/>
+3.有了 Event 、 Condition 後就可以 new ProcessNode()，並把Event、Condition放入其中了。<br/>
+4.完成一個Node，接下來可以重複1.~3.，並把 下游Node 放入 上游Node 的nextNodeList，進行串接。<br/>
+5.一連串的流程完成後，再選定一個Node作為起始點，呼叫其Begin()即可運作。
 <br/>
 ## TODO:
 Node應該依照需求衍生更多子類別，<br/>
